@@ -2,47 +2,55 @@
   "name": "portfolio",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "bun@1.4.5",
   "scripts": {
-    "dev": "next dev --turbopack",
-    "build": "next build --turbopack",
+    "dev": "next dev",
+    "build": "next build",
     "start": "next start",
-    "prettier": "prettier . --write",
-    "prettier:check": "prettier . --check",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "bun test",
     "prepare": "husky"
   },
   "dependencies": {
-    "@octokit/request": "^10.0.6",
+    "@octokit/core": "^7.0.8",
+    "@octokit/plugin-paginate-graphql": "^6.0.0",
     "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.0.0",
-    "next": "16.4.5",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "react-icons": "^5.5.0",
-    "resend": "^6.4.2",
-    "zod": "^4.1.12"
+    "@vercel/speed-insights": "^2.1.1",
+    "next": "16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0",
+    "resend": "^6.41.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.1.17",
-    "@types/node": "^26.6.2",
-    "@types/react": "^19.2.2",
-    "@types/react-dom": "^19.2.2",
-    "autoprefixer": "^10.4.21",
-    "eslint": "^10.11.0",
-    "eslint-config-next": "^16.3.6",
+    "@tailwindcss/turbopack": "^4.3.5",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "babel-plugin-react-compiler": "1.0.0",
+    "eslint": "^10.16.0",
+    "eslint-config-next": "16.4.6",
+    "eslint-config-prettier": "^10.1.9",
     "husky": "^9.1.7",
-    "lint-staged": "^17.5.1",
-    "postcss": "^8.5.6",
-    "prettier": "^3.6.2",
-    "sharp": "^0.35.4",
-    "tailwindcss": "^4.1.17",
-    "typescript": "^7.0.2"
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.1",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "schema-dts": "^2.1.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
   "lint-staged": {
-    "**/*": "prettier --write --ignore-unknown"
-  },
-  "trustedDependencies": [
-    "@tailwindcss/oxide",
-    "@vercel/speed-insights",
-    "sharp"
-  ]
+    "*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,css,yml,yaml}": "prettier --write"
+  }
 }

@@ -1,3 +1,10 @@
-const robots = () => ({ rules: [] });
+import type { MetadataRoute } from 'next';
 
-export default robots;
+import { getSiteUrl } from '@/lib/site';
+
+export default function robots(): MetadataRoute.Robots {
+  return {
+    rules: { userAgent: '*', allow: '/' },
+    sitemap: new URL('/sitemap.xml', getSiteUrl()).href,
+  };
+}

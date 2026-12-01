@@ -1,41 +1,74 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped
-with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Portfolio
 
-## Getting Started
+[![CI](https://github.com/95tuanle/portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/95tuanle/portfolio/actions/workflows/ci.yml)
 
-First, run the development server:
+A portfolio generated from a GitHub profile: [nguyenanhtuanle.com](https://nguyenanhtuanle.com). No content lives in the code. Edit your GitHub profile, [profile README](#profile-readme) or repositories, and the site updates within an hour.
+
+- **Content**: GitHub profile and social links, README sections, public repositories (pinned first), LeetCode stats and a contact form.
+- **Fast**: prerendered with Cache Components, with inlined CSS and system fonts. JavaScript only runs for project search and the contact form.
+- **SEO**: metadata, a generated Open Graph image, JSON-LD, a sitemap and robots.txt.
+- **AI-readable**: [`/llms.txt`](https://nguyenanhtuanle.com/llms.txt), which `/` also serves when the request accepts `text/markdown`.
+
+Built with Next.js 16, React 19, Tailwind CSS 4, TypeScript and Bun, and deployed on Vercel.
+
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
+cp .env.example .env.local
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Variable                   | Description                                                                                                                                                                  |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GITHUB_TOKEN`             | Required. A [fine-grained token](https://github.com/settings/personal-access-tokens) with public read access. The site shows the token owner's profile.                      |
+| `RESEND_API_KEY`           | Sends contact form messages. The form appears when your GitHub profile has a public email, and that email's domain must be [verified in Resend](https://resend.com/domains). |
+| `SITE_URL`                 | Canonical URL. Defaults to the Vercel production domain.                                                                                                                     |
+| `GOOGLE_SITE_VERIFICATION` | Google Search Console code.                                                                                                                                                  |
+| `BING_SITE_VERIFICATION`   | Bing Webmaster Tools code.                                                                                                                                                   |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Run the checks with `bun run lint && bun run typecheck && bun run format:check && bun test`. CI runs them too.
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and
-load Inter, a custom Google Font.
+On Vercel, enable Web Analytics and Speed Insights in the dashboard, and redeploy to show GitHub changes immediately.
 
-## Learn More
+## Profile README
 
-To learn more about Next.js, take a look at the following resources:
+The site reads these sections from the `README.md` of your `<username>/<username>` repository and ignores everything else.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```markdown
+## About
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions
-are welcome!
+The first paragraph is the meta description, so keep it near 150 characters.
 
-## Deploy on Vercel
+## Contact Information
 
-The easiest way to deploy your Next.js app is to use
-the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme)
-from the creators of Next.js.
+[+1 555 0100](tel:+15550100)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+## Experience
+
+### Acme
+
+- Company: [Acme Corp](https://acme.example)
+- Position: Software Engineer
+- Location: Remote
+- Duration: Jan 2024 — Present
+- Technologies: TypeScript, React
+- Responsibilities:
+  - Built the platform.
+
+## Education
+
+### State University
+
+- Institution: [State University](https://university.example)
+- Degree: B.Sc. Computer Science
+- Location: Springfield
+- Duration: Sep 2019 — May 2023
+
+## Skills
+
+- Languages: TypeScript, Go
+- Cloud: AWS, Docker
+```
+
+The role whose duration ends in `Present` sets the page title. Contact Information is only used for the phone number. All other links come from your GitHub profile.

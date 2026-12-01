@@ -1,104 +1,66 @@
-import {
-  getGitHubUser,
-  getGitHubUserRepoReadmeFileContent,
-  getGitHubUserRepos,
-  getGitHubUserSocialAccounts,
-} from '@/ultilities/github';
-import { getLeetCodeUserProfileSubmissionNumbers } from '@/ultilities/leetcode';
-import {
-  GitHubReadmeMarkdownJSON,
-  parseGitHubReadmeMarkdown,
-} from '@/ultilities/github-readme-markdown-parser';
-import User from '@/components/user';
-import Experience from '@/components/experience/experience';
-import Education from '@/components/education/education';
-import Projects from '@/components/projects/projects';
-import LeetCode from '@/components/leetcode/leetcode';
-import Contact from '@/components/contact/contact';
-import Footer from '@/components/footer';
+import { cacheLife } from 'next/cache';
 
-const Page = async () => {
-  try {
-    const gitHubUser = await getGitHubUser();
-    const gitHubUserSocialAccounts = await getGitHubUserSocialAccounts();
-    let leetCodeUrl: string | any;
-    let linkedInUrl: string | any;
-    let redditUrl: string | any;
-    for (const gitHubUserSocialAccount of gitHubUserSocialAccounts) {
-      switch (gitHubUserSocialAccount['provider']) {
-        case 'generic':
-          leetCodeUrl = gitHubUserSocialAccount['url'];
-          break;
-        case 'linkedin':
-          linkedInUrl = gitHubUserSocialAccount['url'];
-          break;
-        case 'reddit':
-          redditUrl = gitHubUserSocialAccount['url'];
-          break;
-      }
-    }
-    const [
-      gitHubUserRepos,
-      gitHubUserRepoFileContent,
-      leetCodeUserProfileSubmissionNumbers,
-    ] = await Promise.all([
-      getGitHubUserRepos(),
-      getGitHubUserRepoReadmeFileContent(
-        gitHubUser['login'],
-        gitHubUser['login'],
-      ),
-      getLeetCodeUserProfileSubmissionNumbers(gitHubUser['login']),
-    ]);
-    const iconSize = 28;
-    const numberOfProjects = 20;
-    let phoneNumber: string | any;
-    let gitHubReadmeMarkdownJSON: GitHubReadmeMarkdownJSON | any;
-    if (typeof gitHubUserRepoFileContent == 'string') {
-      gitHubReadmeMarkdownJSON = parseGitHubReadmeMarkdown(
-        gitHubUserRepoFileContent,
-      );
-      for (const gitHubReadmeMarkdownJSONContact of gitHubReadmeMarkdownJSON[
-        'contactInformation'
-      ]) {
-        switch (gitHubReadmeMarkdownJSONContact['type']) {
-          case 'Phone':
-            phoneNumber = gitHubReadmeMarkdownJSONContact['url'];
-            break;
-        }
-      }
-    }
-    return (
-      <>
-        <User
-          gitHubUser={gitHubUser}
-          phoneNumber={phoneNumber}
-          leetCodeUrl={leetCodeUrl}
-          linkedInUrl={linkedInUrl}
-          redditUrl={redditUrl}
-          iconSize={iconSize}
-        />
-        <Experience experience={gitHubReadmeMarkdownJSON['experience']} />
-        <Education education={gitHubReadmeMarkdownJSON['education']} />
-        <Projects
-          gitHubUserRepos={gitHubUserRepos}
-          numberOfProjects={numberOfProjects}
-        />
-        <LeetCode
-          leetCodeUserProfileSubmissionNumbers={
-            leetCodeUserProfileSubmissionNumbers
-          }
-        />
-        <Contact
-          gitHubUserEmail={gitHubUser['email']}
-          gitHubUserName={gitHubUser['name']}
-        />
-        <Footer gitHubUser={gitHubUser} phoneNumber={phoneNumber} />
-      </>
-    );
-  } catch (error) {
-    console.error(error);
-    return <>Something went wrong.</>;
-  }
-};
+import { About } from '@/components/about';
+import { ContactForm } from '@/components/contact-form';
+import { Education } from '@/components/education';
+import { Experience } from '@/components/experience';
+import { Footer } from '@/components/footer';
+import { Hero } from '@/components/hero';
+import { JsonLd } from '@/components/json-ld';
+import { LeetCode } from '@/components/leetcode';
+import { Projects } from '@/components/projects';
+import { Section } from '@/components/section';
+import { Skills } from '@/components/skills';
+import { getPortfolio } from '@/lib/portfolio';
+import { getSiteUrl } from '@/lib/site';
+import { getStructuredData } from '@/lib/structured-data';
 
-export default Page;
+export default async function Page() {
+  'use cache';
+  cacheLife({ revalidate: 3600 });
+
+  const portfolio = await getPortfolio();
+  const {
+    profile,
+    links,
+    phone,
+    about,
+    experience,
+    repositories,
+    skills,
+    education,
+    leetCode,
+  } = portfolio;
+
+  return (
+    <>
+      <JsonLd data={getStructuredData(portfolio, getSiteUrl())} />
+      <main className="mx-auto max-w-4xl px-6">
+        <Hero profile={profile} links={links} phone={phone} />
+        <About paragraphs={about} />
+        <Experience experience={experience} />
+        <Projects repositories={repositories} />
+        <Skills skills={skills} />
+        <Education education={education} />
+        {leetCode && (
+          <LeetCode stats={leetCode.stats} profileUrl={leetCode.url} />
+        )}
+        {profile.email && (
+          <Section
+            id="contact"
+            title="Contact"
+            description="Have a question or an opportunity in mind? Send me a message."
+          >
+            <ContactForm email={profile.email} />
+          </Section>
+        )}
+      </main>
+      <Footer
+        name={profile.name}
+        email={profile.email}
+        phone={phone}
+        year={new Date().getFullYear()}
+      />
+    </>
+  );
+}
