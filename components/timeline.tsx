@@ -22,7 +22,7 @@ export function TimelineItem({ children }: { children: ReactNode }) {
   );
 }
 
-/** Title on the left, dates on the right (stacked on narrow screens). */
+/** Dates above the title on narrow screens, and to its right on wider ones. */
 export function TimelineHeading({
   title,
   duration,
@@ -31,12 +31,12 @@ export function TimelineHeading({
   duration: string | null;
 }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
       <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">
         {title}
       </h3>
       {duration && (
-        <p className="text-sm text-zinc-500 tabular-nums dark:text-zinc-400">
+        <p className="order-first text-sm/6 whitespace-nowrap text-zinc-500 tabular-nums sm:order-none dark:text-zinc-400">
           {parseDuration(duration).parts.map(({ text, dateTime }, index) =>
             dateTime ? (
               <time key={index} dateTime={dateTime}>
