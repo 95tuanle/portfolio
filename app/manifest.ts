@@ -1,31 +1,25 @@
-import { getGitHubUser } from '@/ultilities/github';
+import type { MetadataRoute } from 'next';
 
-export const revalidate = 3600;
+import { getPortfolio } from '@/lib/portfolio';
+import { getAvatarUrl, getSiteDescription, getSiteTitle } from '@/lib/site';
 
-const manifest = async () => {
-  try {
-    const gitHubUser = await getGitHubUser();
-    return {
-      name: `Portfolio - ${gitHubUser['name']}`,
-      short_name: `Portfolio - ${gitHubUser['name']}`,
-      description: `Welcome to the portfolio of ${gitHubUser['name']}, a ${gitHubUser['bio']} based in ${gitHubUser['location']}. Explore my projects and skills.`,
-      start_url: '/',
-      display: 'standalone',
-      background_color: 'rgb(0,0,0)',
-      theme_color: 'rgb(0,0,0)',
-      icons: [
-        {
-          src: gitHubUser['avatar_url'],
-          sizes: 'any',
-          type: 'image/x-icon',
-          purpose: 'any maskable',
-        },
-      ],
-    };
-  } catch (error) {
-    console.error(error);
-    return {};
-  }
-};
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const portfolio = await getPortfolio();
+  const { profile } = portfolio;
 
-export default manifest;
+  return {
+    id: '/',
+    name: getSiteTitle(portfolio),
+    short_name: profile.login,
+    description: getSiteDescription(portfolio),
+    lang: 'en',
+    start_url: '/',
+    display: 'standalone',
+    background_color: '#09090b',
+    theme_color: '#09090b',
+    icons: [192, 512].map((size) => ({
+      src: getAvatarUrl(profile.avatarUrl, size),
+      sizes: `${size}x${size}`,
+    })),
+  };
+}
