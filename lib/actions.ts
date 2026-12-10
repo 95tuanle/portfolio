@@ -4,6 +4,7 @@ import * as z from 'zod';
 
 import { sendEmail } from '@/lib/email';
 import { getProfile } from '@/lib/github';
+import { verifyContactChallenge } from '@/lib/turnstile';
 
 export type ContactFormState = {
   status: 'idle' | 'success' | 'error';
@@ -49,6 +50,23 @@ export async function sendContactMessage(
 
   const { email, message } = parsed.data;
   try {
+    const secret = process.env.TURNSTILE_SECRET_KEY;
+    if (!secret) {
+      throw new Error('Missing TURNSTILE_SECRET_KEY environment variable.');
+    }
+    if (
+      !(await verifyContactChallenge(
+        getString(formData, 'cf-turnstile-response'),
+        secret,
+      ))
+    ) {
+      return {
+        status: 'error',
+        message: 'Verification failed. Please try again.',
+        values,
+      };
+    }
+
     const owner = await getProfile();
     if (!owner.email) {
       throw new Error('The GitHub profile has no public email address.');
@@ -62,20 +80,6 @@ export async function sendContactMessage(
       subject: 'Portfolio Contact Form',
       text: message,
     });
-
-    try {
-      // Don't echo the message: the address is unverified, so a copy would
-      // let anyone send their own text to anyone from the owner's address.
-      await sendEmail({
-        from,
-        to: email,
-        replyTo: owner.email,
-        subject: 'Thank you for contacting me!',
-        text: `Hello! I have received your message and will get back to you as soon as possible.\n\nBest regards,\n${owner.name}`,
-      });
-    } catch (error) {
-      console.error('Failed to send the contact confirmation:', error);
-    }
 
     return { status: 'success', message: SUCCESS_MESSAGE };
   } catch (error) {

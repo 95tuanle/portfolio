@@ -1,6 +1,7 @@
 'use client';
 
-import { useActionState } from 'react';
+import Script from 'next/script';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { LuCircleCheck, LuLoaderCircle, LuSend } from 'react-icons/lu';
 
 import { type ContactFormState, sendContactMessage } from '@/lib/actions';
@@ -11,8 +12,19 @@ const inputClassName =
   'mt-2 block w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-base placeholder:text-zinc-400 aria-invalid:border-rose-500 dark:border-zinc-700 dark:bg-zinc-900 dark:placeholder:text-zinc-500 dark:aria-invalid:border-rose-400';
 
 export function ContactForm({ email }: { email: string }) {
+  const [verified, setVerified] = useState(false);
+  const [challengeError, setChallengeError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [state, formAction, isPending] = useActionState(
-    sendContactMessage,
+    async (previousState: ContactFormState, formData: FormData) => {
+      const result = await sendContactMessage(previousState, formData);
+      if (result.status === 'error') {
+        setVerified(false);
+        setChallengeError(false);
+        setAttempt((current) => current + 1);
+      }
+      return result;
+    },
     initialState,
   );
 
@@ -92,6 +104,31 @@ export function ContactForm({ email }: { email: string }) {
         autoComplete="off"
         className="hidden"
       />
+      {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? (
+        <Turnstile
+          key={attempt}
+          siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+          onVerified={() => {
+            setVerified(true);
+            setChallengeError(false);
+          }}
+          onExpired={() => setVerified(false)}
+          onError={() => {
+            setVerified(false);
+            setChallengeError(true);
+          }}
+        />
+      ) : (
+        <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
+          Verification is unavailable. Please use the email link below.
+        </p>
+      )}
+      {challengeError && (
+        <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
+          Verification could not be loaded. Please reload or use the email link
+          below.
+        </p>
+      )}
       {state.status === 'error' && (
         <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
           {state.message}
@@ -100,7 +137,7 @@ export function ContactForm({ email }: { email: string }) {
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <button
           type="submit"
-          disabled={isPending}
+          disabled={isPending || !verified}
           className="inline-flex items-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
         >
           {isPending ? (
@@ -124,6 +161,75 @@ export function ContactForm({ email }: { email: string }) {
         </p>
       </div>
     </form>
+  );
+}
+
+type TurnstileApi = {
+  render: (
+    element: HTMLElement,
+    options: {
+      sitekey: string;
+      action: string;
+      callback: () => void;
+      'expired-callback': () => void;
+      'error-callback': () => void;
+    },
+  ) => string;
+  remove: (id: string) => void;
+};
+
+declare global {
+  interface Window {
+    turnstile?: TurnstileApi;
+  }
+}
+
+function Turnstile({
+  siteKey,
+  onVerified,
+  onExpired,
+  onError,
+}: {
+  siteKey: string;
+  onVerified: () => void;
+  onExpired: () => void;
+  onError: () => void;
+}) {
+  const container = useRef<HTMLDivElement>(null);
+  const widget = useRef<string | null>(null);
+  const callbacks = useRef({ onVerified, onExpired, onError });
+  const [scriptReady, setScriptReady] = useState(false);
+
+  useEffect(() => {
+    callbacks.current = { onVerified, onExpired, onError };
+  }, [onVerified, onExpired, onError]);
+
+  useEffect(() => {
+    if (!scriptReady || !container.current || !window.turnstile) return;
+    widget.current = window.turnstile.render(container.current, {
+      sitekey: siteKey,
+      action: 'contact',
+      callback: () => callbacks.current.onVerified(),
+      'expired-callback': () => callbacks.current.onExpired(),
+      'error-callback': () => callbacks.current.onError(),
+    });
+    return () => {
+      if (widget.current) {
+        window.turnstile?.remove(widget.current);
+        widget.current = null;
+      }
+    };
+  }, [scriptReady, siteKey]);
+
+  return (
+    <>
+      <div ref={container} />
+      <Script
+        src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+        onReady={() => setScriptReady(true)}
+        onError={() => callbacks.current.onError()}
+      />
+    </>
   );
 }
 

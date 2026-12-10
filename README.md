@@ -19,17 +19,21 @@ cp .env.example .env.local
 bun dev
 ```
 
-| Variable                   | Description                                                                                                                                                                  |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GITHUB_TOKEN`             | Required. A [fine-grained token](https://github.com/settings/personal-access-tokens) with public read access. The site shows the token owner's profile.                      |
-| `RESEND_API_KEY`           | Sends contact form messages. The form appears when your GitHub profile has a public email, and that email's domain must be [verified in Resend](https://resend.com/domains). |
-| `SITE_URL`                 | Canonical URL. Defaults to the Vercel production domain.                                                                                                                     |
-| `GOOGLE_SITE_VERIFICATION` | Google Search Console code.                                                                                                                                                  |
-| `BING_SITE_VERIFICATION`   | Bing Webmaster Tools code.                                                                                                                                                   |
+| Variable                         | Description                                                                                                                                                                  |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GITHUB_TOKEN`                   | Required. A [fine-grained token](https://github.com/settings/personal-access-tokens) with public read access. The site shows the token owner's profile.                      |
+| `RESEND_API_KEY`                 | Sends contact form messages. The form appears when your GitHub profile has a public email, and that email's domain must be [verified in Resend](https://resend.com/domains). |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Public site key for the contact form's Cloudflare Turnstile widget.                                                                                                          |
+| `TURNSTILE_SECRET_KEY`           | Secret key for server-side Turnstile verification.                                                                                                                           |
+| `SITE_URL`                       | Canonical URL. Defaults to the Vercel production domain.                                                                                                                     |
+| `GOOGLE_SITE_VERIFICATION`       | Google Search Console code.                                                                                                                                                  |
+| `BING_SITE_VERIFICATION`         | Bing Webmaster Tools code.                                                                                                                                                   |
 
 Run the checks with `bun run lint && bun run typecheck && bun run format:check && bun test`. CI runs them too.
 
 On Vercel, enable Web Analytics and Speed Insights in the dashboard, and redeploy to show GitHub changes immediately.
+
+Create a [Cloudflare Turnstile widget](https://dash.cloudflare.com/?to=/:account/turnstile) for your production and preview hostnames, add both keys to your deployment environment, and redeploy. Without both keys the contact form cannot send; visitors can use the email link instead. Turnstile requires JavaScript and contacts Cloudflare. The form does not send an automatic reply to unverified email addresses.
 
 ## Profile README
 
