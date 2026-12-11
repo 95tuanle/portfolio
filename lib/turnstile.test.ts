@@ -2,18 +2,15 @@
 
 import { expect, mock, test } from 'bun:test';
 
-import {
-  parseTurnstileHostnames,
-  verifyContactChallenge,
-} from './turnstile';
+import { parseTurnstileHostnames, verifyContactChallenge } from './turnstile';
 
 test('requires a valid token before contacting Cloudflare', async () => {
   const fetchMock = mock(async () => Response.json({ success: true }));
   const hostnames = new Set(['nguyenanhtuanle.com']);
 
-  expect(
-    await verifyContactChallenge('', 'secret', hostnames, fetchMock),
-  ).toBe(false);
+  expect(await verifyContactChallenge('', 'secret', hostnames, fetchMock)).toBe(
+    false,
+  );
   expect(
     await verifyContactChallenge(
       'a'.repeat(2049),
@@ -31,13 +28,12 @@ test('requires a valid token before contacting Cloudflare', async () => {
 test('accepts only successful contact challenges', async () => {
   const fetchMock = mock<
     (url: string, options: RequestInit) => Promise<Response>
-  >(
-    async () =>
-      Response.json({
-        success: true,
-        action: 'contact',
-        hostname: 'nguyenanhtuanle.com',
-      }),
+  >(async () =>
+    Response.json({
+      success: true,
+      action: 'contact',
+      hostname: 'nguyenanhtuanle.com',
+    }),
   );
   const hostnames = new Set(['nguyenanhtuanle.com']);
 
@@ -85,9 +81,9 @@ test('parses hostname allowlists and rejects local production hostnames', () => 
   expect(parseTurnstileHostnames(' example.com,LOCALHOST ')).toEqual(
     new Set(['example.com', 'localhost']),
   );
-  expect(() =>
-    parseTurnstileHostnames('example.com,127.0.0.1', true),
-  ).toThrow('must not include local hostnames in production');
+  expect(() => parseTurnstileHostnames('example.com,127.0.0.1', true)).toThrow(
+    'must not include local hostnames in production',
+  );
 });
 
 test('surfaces provider and malformed response failures', async () => {
