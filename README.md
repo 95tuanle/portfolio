@@ -25,6 +25,7 @@ bun dev
 | `RESEND_API_KEY`                 | Sends contact form messages. The form appears when your GitHub profile has a public email, and that email's domain must be [verified in Resend](https://resend.com/domains). |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Public site key for the contact form's Cloudflare Turnstile widget.                                                                                                          |
 | `TURNSTILE_SECRET_KEY`           | Secret key for server-side Turnstile verification.                                                                                                                           |
+| `TURNSTILE_HOSTNAMES`            | Comma-separated Siteverify hostnames by environment; set the actual production and preview domains. Do not allow localhost or 127.0.0.1 in production. Use exact host match. |
 | `SITE_URL`                       | Canonical URL. Defaults to the Vercel production domain.                                                                                                                     |
 | `GOOGLE_SITE_VERIFICATION`       | Google Search Console code.                                                                                                                                                  |
 | `BING_SITE_VERIFICATION`         | Bing Webmaster Tools code.                                                                                                                                                   |
@@ -33,7 +34,7 @@ Run the checks with `bun run lint && bun run typecheck && bun run format:check &
 
 On Vercel, enable Web Analytics and Speed Insights in the dashboard, and redeploy to show GitHub changes immediately.
 
-Create a [Cloudflare Turnstile widget](https://dash.cloudflare.com/?to=/:account/turnstile) for your production and preview hostnames, add both keys to your deployment environment, and redeploy. Without both keys the contact form cannot send; visitors can use the email link instead. Turnstile requires JavaScript and contacts Cloudflare. The form does not send an automatic reply to unverified email addresses.
+Add the widget's site key, secret key, and comma-separated `TURNSTILE_HOSTNAMES` to your deployment environment, then redeploy. The hostname list must match the hostnames returned by Siteverify for that deployment; do not include `localhost` or `127.0.0.1` in production. For local development, set those local hostnames in `.env.local` and allow them in the widget configuration. Without all three settings the contact form cannot send; visitors can use the email link instead. Turnstile requires JavaScript and contacts Cloudflare. The form does not send an automatic reply to unverified email addresses.
 
 ## Profile README
 

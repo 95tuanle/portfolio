@@ -4,7 +4,10 @@ import * as z from 'zod';
 
 import { sendEmail } from '@/lib/email';
 import { getProfile } from '@/lib/github';
-import { verifyContactChallenge } from '@/lib/turnstile';
+import {
+  parseTurnstileHostnames,
+  verifyContactChallenge,
+} from '@/lib/turnstile';
 
 export type ContactFormState = {
   status: 'idle' | 'success' | 'error';
@@ -54,10 +57,18 @@ export async function sendContactMessage(
     if (!secret) {
       throw new Error('Missing TURNSTILE_SECRET_KEY environment variable.');
     }
+    const expectedHostnames = parseTurnstileHostnames(
+      process.env.TURNSTILE_HOSTNAMES,
+      process.env.NODE_ENV === 'production',
+    );
+    if (expectedHostnames.size === 0) {
+      throw new Error('Missing TURNSTILE_HOSTNAMES environment variable.');
+    }
     if (
       !(await verifyContactChallenge(
         getString(formData, 'cf-turnstile-response'),
         secret,
+        expectedHostnames,
       ))
     ) {
       return {
