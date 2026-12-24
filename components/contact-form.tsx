@@ -198,11 +198,28 @@ function Turnstile({
   const container = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
   const callbacks = useRef({ onVerified, onExpired, onError });
+  const [isNear, setIsNear] = useState(false);
   const [scriptReady, setScriptReady] = useState(false);
 
   useEffect(() => {
     callbacks.current = { onVerified, onExpired, onError };
   }, [onVerified, onExpired, onError]);
+
+  // Load the third-party script only for visitors who scroll near the form.
+  useEffect(() => {
+    if (!container.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some(({ isIntersecting }) => isIntersecting)) {
+          setIsNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '600px' },
+    );
+    observer.observe(container.current);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!scriptReady || !container.current || !window.turnstile) return;
@@ -224,11 +241,13 @@ function Turnstile({
   return (
     <>
       <div ref={container} />
-      <Script
-        src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-        onReady={() => setScriptReady(true)}
-        onError={() => callbacks.current.onError()}
-      />
+      {isNear && (
+        <Script
+          src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+          onReady={() => setScriptReady(true)}
+          onError={() => callbacks.current.onError()}
+        />
+      )}
     </>
   );
 }

@@ -1,10 +1,14 @@
 import * as z from 'zod';
 
-const verificationResponse = z.object({
-  success: z.boolean(),
-  action: z.string().optional(),
-  hostname: z.string(),
-});
+// Cloudflare omits the hostname when a challenge fails, such as an expired token.
+const verificationResponse = z.discriminatedUnion('success', [
+  z.object({
+    success: z.literal(true),
+    action: z.string().optional(),
+    hostname: z.string(),
+  }),
+  z.object({ success: z.literal(false) }),
+]);
 
 export function parseTurnstileHostnames(
   value: string | undefined,
