@@ -77,6 +77,24 @@ test('accepts only successful contact challenges', async () => {
   ).toBe(false);
 });
 
+test('rejects failed challenges that have no hostname', async () => {
+  const fetchMock = mock(async () =>
+    Response.json({
+      success: false,
+      'error-codes': ['timeout-or-duplicate'],
+    }),
+  );
+
+  expect(
+    await verifyContactChallenge(
+      'token',
+      'secret',
+      new Set(['nguyenanhtuanle.com']),
+      fetchMock,
+    ),
+  ).toBe(false);
+});
+
 test('parses hostname allowlists and rejects local production hostnames', () => {
   expect(parseTurnstileHostnames(' example.com,LOCALHOST ')).toEqual(
     new Set(['example.com', 'localhost']),
